@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_player_week
+    description: Actual + expected fantasy points per player-week (std, half, ppr)
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [gsis_id, season, week]
+
+  - name: dim_league_player
+    description: All rostered players and free agents of the ESPN league, mapped to gsis_id
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["rostered", "free_agent"]
+
+  - name: mart_league_player_form
+    description: Season and recent-form metrics per league player; input for pipelines/recommend.py
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+
+  - name: mart_player_sources
+    description: FantasyPros ECR, Sleeper trending and FantasyCalc value per league player
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]

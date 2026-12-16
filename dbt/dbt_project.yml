@@ -1,0 +1,25 @@
+name: fantasy
+version: "0.1.0"
+config-version: 2
+profile: fantasy
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # ppr | half | std  (same env var as pipelines/config.py)
+  scoring: "{{ env_var('SCORING', 'ppr') }}"
+  # number of most recent NFL weeks used for "current form"
+  form_window: 3
+  # FantasyPros weekly rankings older than this describe a past week and are ignored
+  fp_max_age_days: 8
+
+models:
+  fantasy:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

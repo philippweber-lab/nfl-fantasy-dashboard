@@ -1,0 +1,8 @@
+fantasy:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # relative to the directory dbt is started from (repo root)
+      path: "{{ env_var('DUCKDB_PATH', 'data/fantasy.duckdb') }}"
+      threads: 4

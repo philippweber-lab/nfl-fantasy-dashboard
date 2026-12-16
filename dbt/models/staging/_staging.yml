@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: stg_nfl__player_week
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [gsis_id, season, week]
+    columns:
+      - name: gsis_id
+        tests: [not_null]
+      - name: week
+        tests: [not_null]
+
+  - name: stg_nfl__opportunity
+    columns:
+      - name: gsis_id
+        tests: [not_null]
+
+  - name: stg_nfl__player_ids
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+
+  - name: stg_espn__teams
+    columns:
+      - name: team_id
+        tests: [unique, not_null]
+      - name: team_name
+        tests: [not_null]
+
+  - name: stg_espn__rosters
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+      - name: team_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_espn__teams')
+                field: team_id
+
+  - name: stg_espn__free_agents
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+
+  - name: stg_espn__schedule
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [team_id, week]
+    columns:
+      - name: outcome
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["W", "L", "T", "U"]
+
+  - name: stg_espn__settings
+    columns:
+      - name: current_week
+        tests: [not_null]
+      - name: source
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['espn', 'mock']
+
+  - name: stg_fp__ecr_weekly
+    columns:
+      - name: fantasypros_id
+        tests: [unique, not_null]
+      - name: position
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["QB", "RB", "WR", "TE", "K", "DST"]
+
+  - name: stg_sleeper__trending
+    columns:
+      - name: sleeper_id
+        tests: [unique, not_null]
+
+  - name: stg_fantasycalc__values
+    columns:
+      - name: espn_id
+        tests: [unique, not_null]
+
+  - name: stg_nfl__schedule
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [season, week, team]

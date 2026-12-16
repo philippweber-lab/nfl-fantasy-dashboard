@@ -1,0 +1,35 @@
+[project]
+name = "nfl-fantasy-dashboard"
+version = "0.1.0"
+description = "ELT pipeline + Streamlit dashboard that combines nflverse data with an ESPN fantasy football league"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "nflreadpy>=0.1.5",
+    "espn-api>=0.45",
+    "duckdb>=1.1",
+    "polars>=1.0",
+    "pyarrow>=15",
+    "numpy>=1.26",
+    "requests>=2.31",
+    "dbt-duckdb>=1.9,<2",
+    "streamlit>=1.40",
+    "plotly>=5.20",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = ["integration: hits live ESPN / nflverse endpoints (run with RUN_INTEGRATION=1)"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# HTML template strings read better unwrapped
+"app/components.py" = ["E501"]

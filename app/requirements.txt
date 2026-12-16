@@ -1,0 +1,6 @@
+# Streamlit Community Cloud installs only these: the app reads Parquet, no dbt / ETL deps needed
+# (pyarrow comes with streamlit)
+streamlit>=1.40
+polars>=1.0
+plotly>=5.20
+espn-api>=0.45  # live scores

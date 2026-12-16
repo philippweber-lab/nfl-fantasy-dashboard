@@ -1,0 +1,69 @@
+name: pipeline
+
+on:
+  schedule:
+    # 09:17 UTC daily, so results of every game day are in before waivers clear
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pipelines/**", "dbt/**", "pyproject.toml", ".github/workflows/pipeline.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+env:
+  # NFL_SEASON is not set: the pipeline uses the current NFL season automatically
+  ESPN_LEAGUE_ID: "436700"
+  MY_TEAM_NAME: "Show me your TDs"
+  SCORING: "ppr"
+  # Only needed if the league is ever switched to private:
+  ESPN_S2: ${{ secrets.ESPN_S2 }}
+  ESPN_SWID: ${{ secrets.ESPN_SWID }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install (exact versions from uv.lock)
+        run: uv sync --locked
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+      - name: Extract + load (raw)
+        run: uv run python -m pipelines.extract_load
+
+      - name: Transform + data tests (dbt)
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: Long-term model (fit + backtest)
+        run: uv run python -m pipelines.outlook
+
+      - name: Recommendations (gold)
+        run: uv run python -m pipelines.recommend
+
+      - name: Monte Carlo
+        run: uv run python -m pipelines.monte_carlo
+
+      - name: Commit gold tables
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gold
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: refresh gold tables"
+          # main may have moved while the pipeline ran (e.g. a code push)
+          git pull --rebase origin main
+          git push

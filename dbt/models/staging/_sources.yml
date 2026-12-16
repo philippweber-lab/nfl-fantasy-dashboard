@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Unmodified data landed by pipelines/extract_load.py
+    tables:
+      - name: nfl_player_stats
+        description: nflverse weekly player stats (nflreadpy.load_player_stats)
+      - name: nfl_ff_opportunity
+        description: Expected fantasy points per player and game (ffopportunity, PPR basis)
+      - name: nfl_ff_playerids
+        description: DynastyProcess ID crosswalk (gsis_id <-> espn_id and others)
+      - name: nfl_schedules
+        description: nflverse game schedule (one row per game)
+      - name: espn_teams
+      - name: espn_rosters
+      - name: espn_free_agents
+      - name: espn_schedule
+      - name: espn_box_players
+        description: Rostered players of the current matchup week incl. ESPN weekly projection
+      - name: espn_settings
+      - name: fp_ecr_weekly
+        description: FantasyPros weekly expert consensus rankings (via DynastyProcess), text columns
+      - name: sleeper_trending
+        description: Platform-wide Sleeper adds/drops in the lookback window
+      - name: fantasycalc_values
+        description: FantasyCalc redraft trade values derived from real trades
